@@ -11,7 +11,7 @@ and that is the owner's call every time.
 
 Four rules that sit above the runbook below:
 
-- Start with `disensor --version`. This plugin was written for 0.15.0; if the
+- Start with `disensor --version`. This plugin was written for 0.17.0; if the
   shell resolves another version, say so and stop.
 - If the tree carries the user's uncommitted work, say so and let them
   commit it; do not stash or discard anything. The one commit this runbook
@@ -32,7 +32,9 @@ Four rules that sit above the runbook below:
   owner's `login`. `inline_limit_unset` means the reviewer gets the material
   inside its package and nobody said how much fits: the owner gives the
   number, the entry is registered again with `--max-inline-bytes`, and you
-  never pick it.
+  never pick it. An `ollama` entry that ran without a consent before ends in
+  `no_consent` since 0.16.0, because its recipe asks for one now: the owner
+  gives it, as for any cloud reviewer, never you.
 
 # Running a review event
 
