@@ -106,11 +106,14 @@ Three more come with 0.16.0 and 0.17.0:
   the gate has `if:`, `needs:` or `continue-on-error:`. Relay each WARNING as
   printed and propose the edit; make it only after the user agrees.
 
-Say which of these the repository has. One more reaches every pull request:
-a commit after the round that changes a path the scope policy demands a
-review for costs another round, also when it takes that path back to its
-state at the base (since 0.17.0); one that changes only paths the policy
-exempts does not (since 0.16.0).
+Say which of these the repository has. One more reaches every pull request
+that still changes a path the scope policy demands a review for: the
+declaration that witnesses it has to have seen the tree being merged. The
+gate compares the reviewed commit with the head, not each commit in between.
+A path the policy demands a review for that differs between the two takes
+that witness away and costs another round, also when the path went back to
+its state at the base (since 0.17.0); paths the policy exempts do not count
+(since 0.16.0).
 
 Two changes reach what earlier rounds left behind. The round result is
 `disensor/round-result/v6` since 0.17.0, and `new --round` still reads v4 and
