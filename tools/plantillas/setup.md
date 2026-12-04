@@ -63,8 +63,8 @@ network it resolves tag `v{{PIN}}` and pins the `uses:` line to that commit,
 also when the line was left on the tag; without network it leaves the
 workflow as it is and prints a WARNING that sends to `disensor pin`. Then
 read the `uses:` line of that workflow: it has to end in a 40-character
-commit SHA, because a tag can be moved. If it still says `@v{{PIN}}`, or
-`--upgrade` warned, run `disensor pin` when there is network.
+commit SHA, because a tag can be moved. If it still says `@v{{PIN}}`, or a
+WARNING of `--upgrade` sends to `disensor pin`, run it when there is network.
 
 Three changes of 0.15.0 reach a CI that already ran the gate:
 
@@ -82,7 +82,43 @@ Three changes of 0.15.0 reach a CI that already ran the gate:
   that `init` writes runs on `ubuntu-latest` with the Action's default Python;
   in an existing one, read its `python-version` input and its runner.
 
-Say which of these the repository has.
+Three more come with 0.16.0 and 0.17.0:
+
+- On a `pull_request` event without an explicit `--base`, the gate reads the
+  pull request and the current tip of its target branch from the GitHub API
+  instead of taking the base from the event, so it needs `GITHUB_TOKEN` with
+  `pull-requests: read` and `contents: read`. The Action passes its
+  `github-token` input, `github.token` by default, and the workflow that
+  `init` writes grants both (`contents: read`, `pull-requests: write`).
+  Without a token, or when the API refuses or does not answer, the gate
+  exits with 6: in an existing workflow, read its `permissions:` and whether
+  it hands the Action a `github-token` of its own.
+- A `merge_group` event exits with 6, also when the workflow passes `--base`
+  and `--head`: the merge queue is not supported, and a required check that
+  waits for the gate on the queue gets no verdict.
+- The workflow that `init` writes runs on `edited` as well, so the gate runs
+  again when the base of a pull request changes, carries `concurrency`, and
+  pins `actions/checkout` to a commit. `init` does not rewrite a workflow
+  that exists: one written before 0.16.0 keeps `actions/checkout@v4`, and one
+  written before 0.17.0 gains neither `edited` nor `concurrency`. `init` and
+  `init --upgrade` print a WARNING when that workflow does not run on all of
+  `opened`, `synchronize`, `reopened` and `edited`, or when the job that runs
+  the gate has `if:`, `needs:` or `continue-on-error:`. Relay each WARNING as
+  printed and propose the edit; make it only after the user agrees.
+
+Say which of these the repository has. One more reaches every pull request:
+a commit after the round that changes a path the scope policy demands a
+review for costs another round, also when it takes that path back to its
+state at the base (since 0.17.0); one that changes only paths the policy
+exempts does not (since 0.16.0).
+
+Two changes reach what earlier rounds left behind. The round result is
+`disensor/round-result/v6` since 0.17.0, and `new --round` still reads v4 and
+v5. The `prompt_hash` of the three packaged briefs changed in 0.16.0 and not
+in 0.17.0, and the `pack_hash` of a diff round over the same range changed in
+0.17.0; a declaration already emitted keeps the hashes of its round. A script
+of the repository's own that checks the version of a result or compares
+those hashes with fixed values has to follow.
 
 To try disensor without touching CI, `disensor init --no-claude --no-workflow`
 does the same without the workflow. The workflow runs the gate on every pull
@@ -121,6 +157,15 @@ with `--max-inline-bytes N`, N being the bytes that fit in the model's
 effective context window with room for the answer; without it the round
 skips that reviewer (`inline_limit_unset`). How much fits is the owner's to
 say: ask them for the number, do not pick one.
+
+Since 0.17.0, when git shows a text file of a diff round's range as binary
+(a `-diff` attribute in the repository, for example), the diff travels inside
+the package for every reviewer, `codex` and entries registered with
+`--material agentic` included, built without the repository's attributes; an
+entry outside the catalogue still takes it only with `--max-inline-bytes`.
+That needs git 2.41 or newer on the machine that runs the round: with an
+older one the round refuses and names the files. Run `git --version` and, if
+it is older, say so; updating git is the user's call.
 
 On Windows, check what `claude` or `gemini` resolves to before registering
 it (`Get-Command <id> -All` in PowerShell). The round never hands the
@@ -162,18 +207,20 @@ material under review. Do not run a candidate to inspect it, not even with
 `--help`: propose it, show exactly what `reviewer add` prints, and let the
 owner approve it; never pass `--yes` for them.
 
-The catalogue marks `ollama` as a reviewer that keeps everything on the
-machine, and the CLI asks for no consent for it. That is true only when the
-Ollama server runs on this machine and the model is a downloaded one: Ollama
-also serves cloud models (names ending in `:cloud`), whose prompts go to
-Ollama's servers, and `OLLAMA_HOST` can point the client at a server
-elsewhere. Before registering `ollama`, check the model name and whether
-`OLLAMA_HOST` is set; if either sends the material out, say so and let the
-user choose.
+A downloaded model served by an Ollama server on this machine keeps
+everything on it, but Ollama also serves cloud models (names ending in
+`:cloud`), whose prompts go to Ollama's servers, and `OLLAMA_HOST` can point
+the client at a server elsewhere. The CLI cannot tell them apart, so since
+0.16.0 the catalogue marks `ollama` with unknown egress: `add` asks for
+`--yes` as it does for a cloud reviewer, and the round skips an `ollama`
+entry as `no_consent` until the owner gives the consent of step 4 in that
+repository, also when the entry was registered before 0.16.0. Before
+registering `ollama`, check the model name and whether `OLLAMA_HOST` is set;
+if either sends the material out, say so and let the user choose.
 
 ## 4. Stop at the consent
 
-Sending the repository's material to a cloud reviewer needs
+Sending the repository's material to a cloud reviewer, or to `ollama`, needs
 `disensor reviewer consent <id>`, run by the owner of the repository, once per
 repository, recipe and executable. Never run it yourself, not even after the
 user approved the round in the chat: tell them the command and why it is

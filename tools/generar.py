@@ -61,7 +61,9 @@ Four rules that sit above the runbook below:
   owner's `login`. `inline_limit_unset` means the reviewer gets the material
   inside its package and nobody said how much fits: the owner gives the
   number, the entry is registered again with `--max-inline-bytes`, and you
-  never pick it.
+  never pick it. An `ollama` entry that ran without a consent before ends in
+  `no_consent` since 0.16.0, because its recipe asks for one now: the owner
+  gives it, as for any cloud reviewer, never you.
 
 """
 
