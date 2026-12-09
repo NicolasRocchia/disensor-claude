@@ -114,15 +114,22 @@ Three more come with 0.16.0 and 0.17.0:
   the gate has `if:`, `needs:` or `continue-on-error:`. Relay each WARNING as
   printed and propose the edit; make it only after the user agrees.
 
-Two more come with 0.18.0, besides the pin that moves with the CLI:
+Three more come with 0.18.0, besides the pin that moves with the CLI:
 
 - The Action runs the gate with `--no-report`, so it no longer writes the
   report (`informe-residuo.html`) on the runner: a step of the repository's
   own that uploads or reads that file finds nothing. `disensor gate` run by
   hand still writes it.
-- G10 reads the plans a pull request declares and nothing else: a pull
-  request that declares no plan writes no follow-up, and G10 does nothing for
-  it. Reviewing a plan stays optional, and nothing has to be set up for it.
+- R15: an `execution_gap` whose `gap_reason` is `other` has to say which gap
+  it is, with a description of at least 10 characters besides whitespace in
+  the full profile, or its `description_hash` in the minimized one. A
+  template or script of the repository's own that writes such items has to
+  follow.
+- G10 checks the follow-up of the plans a pull request declares. A pull
+  request that declares no plan has no commitments: `new --round` writes no
+  follow-up rows for it, and G10 asks nothing of it beyond rejecting a row
+  that names a commitment the pull request does not have. Reviewing a plan
+  stays optional, and nothing has to be set up for it.
 
 Say which of these the repository has. One more reaches every pull request
 that still changes a path the scope policy demands a review for: some
