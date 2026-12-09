@@ -51,7 +51,9 @@ anywhere.
   once with `disensor reviewer login codex`; the skills never run that
   command for you either.
 - `/disensor:round` runs `disensor round`, which packages the diff or the plan
-  with the adversarial brief and hands it to the reviewer you registered. That
+  with the adversarial brief and hands it to the reviewer you registered. A
+  diff round also carries the commitments of a plan declared in the same pull
+  request, if there is one. That
   reviewer's own CLI sends the material to its provider. For a reviewer the
   CLI does not classify as local, that happens only after the repository
   owner ran `disensor reviewer consent` for that repository, that recipe and
