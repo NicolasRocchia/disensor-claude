@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Set up disensor in the current repository with the disensor CLI pinned to 0.17.0. Use when the user asks to install, set up or configure disensor.
+description: Set up disensor in the current repository with the disensor CLI pinned to 0.18.0. Use when the user asks to install, set up or configure disensor.
 ---
 
 # Setting up disensor
@@ -14,10 +14,10 @@ the user agrees to that exact command.
 
 Run `disensor --version`.
 
-- It prints `disensor 0.17.0`: go to step 2.
-- It prints another version, or nothing: this plugin was written for 0.17.0.
-  Propose `pipx install --force disensor==0.17.0` (`pipx install
-  disensor==0.17.0` when it is not installed at all) and run it only after
+- It prints `disensor 0.18.0`: go to step 2.
+- It prints another version, or nothing: this plugin was written for 0.18.0.
+  Propose `pipx install --force disensor==0.18.0` (`pipx install
+  disensor==0.18.0` when it is not installed at all) and run it only after
   the user agrees. pipx installs from the index pip is configured to use,
   PyPI unless this machine overrides it: if `pip config list` or the
   environment (`PIP_INDEX_URL`, `PIP_EXTRA_INDEX_URL`) names another index,
@@ -58,13 +58,21 @@ from an earlier `disensor init`, say so: that section may tell Claude to run
 rounds on its own, which this plugin does not do, and that skill duplicates
 this runbook. Let the user decide whether to remove them; do not remove them
 yourself. If `.github/workflows/disensor.yml` already exists, run
-`disensor init --upgrade --no-claude` to bring the gate to 0.17.0. With
-network it resolves tag `v0.17.0` and pins the `uses:` line to that commit,
+`disensor init --upgrade --no-claude` to bring the gate to 0.18.0. With
+network it resolves tag `v0.18.0` and pins the `uses:` line to that commit,
 also when the line was left on the tag; without network it leaves the
 workflow as it is and prints a WARNING that sends to `disensor pin`. Then
 read the `uses:` line of that workflow: it has to end in a 40-character
-commit SHA, because a tag can be moved. If it still says `@v0.17.0`, or a
+commit SHA, because a tag can be moved. If it still says `@v0.18.0`, or a
 WARNING of `--upgrade` sends to `disensor pin`, run it when there is network.
+
+Since 0.18.0 the CLI and the gate's pin move together, in the same pull
+request. `disensor new` of 0.18.0 writes residue/v0.5, which a gate older
+than 0.18.0 does not know, and a 0.18.0 gate rejects by G9 a residue/v0.4
+declaration that a pull request adds. The v0.4 declarations already merged
+keep validating under their own rules. So the change `init --upgrade` makes
+to the workflow goes in the pull request that carries the first declaration
+written with 0.18.0 or later, not in a later one: say so when you propose it.
 
 Three changes of 0.15.0 reach a CI that already ran the gate:
 
@@ -106,6 +114,23 @@ Three more come with 0.16.0 and 0.17.0:
   the gate has `if:`, `needs:` or `continue-on-error:`. Relay each WARNING as
   printed and propose the edit; make it only after the user agrees.
 
+Three more come with 0.18.0, besides the pin that moves with the CLI:
+
+- The Action runs the gate with `--no-report`, so it no longer writes the
+  report (`informe-residuo.html`) on the runner: a step of the repository's
+  own that uploads or reads that file finds nothing. `disensor gate` run by
+  hand still writes it.
+- R15: an `execution_gap` whose `gap_reason` is `other` has to say which gap
+  it is, with a description of at least 10 characters besides whitespace in
+  the full profile, or its `description_hash` in the minimized one. A
+  template or script of the repository's own that writes such items has to
+  follow.
+- G10 checks the follow-up of the plans a pull request declares. A pull
+  request that declares no plan has no commitments: `new --round` writes no
+  follow-up rows for it, and G10 asks nothing of it beyond rejecting a row
+  that names a commitment the pull request does not have. Reviewing a plan
+  stays optional, and nothing has to be set up for it.
+
 Say which of these the repository has. One more reaches every pull request
 that still changes a path the scope policy demands a review for: some
 declaration has to have seen the tree being merged. The gate compares the
@@ -117,12 +142,16 @@ the base (since 0.17.0); paths the policy exempts do not count (since
 0.16.0). With no witness left, it costs another round.
 
 Two changes reach what earlier rounds left behind. The round result is
-`disensor/round-result/v6` since 0.17.0, and `new --round` still reads v4 and
-v5. The `prompt_hash` of the three packaged briefs changed in 0.16.0 and not
-in 0.17.0, and the `pack_hash` of a diff round over the same range changed in
-0.17.0; a declaration already emitted keeps the hashes of its round. A script
-of the repository's own that checks the version of a result or compares
-those hashes with fixed values has to follow.
+`disensor/round-result/v7` since 0.18.0: `new --round` still reads v4 to v6,
+and a `new --round` older than 0.18.0 does not read v7. The `prompt_hash` of
+the three packaged briefs changed in 0.16.0 and in neither 0.17.0 nor 0.18.0.
+The `pack_hash` of a diff round over the same range changed in 0.17.0, and in
+0.18.0 only when the commitments of a plan the pull request declares travel
+in the package; a declaration already emitted keeps the hashes of its round.
+A script of the repository's own that checks the version of a result or
+compares those hashes with fixed values has to follow. So does one that reads
+what `disensor` prints on Windows: since 0.18.0 every subcommand writes UTF-8
+when its output is redirected, instead of the local code page.
 
 To try disensor without touching CI, `disensor init --no-claude --no-workflow`
 does the same without the workflow. The workflow runs the gate on every pull
@@ -137,7 +166,7 @@ reviewer CLIs this machine has, with the notes of each recipe it found: what
 the catalogue knows about how that reviewer is confined and what is still
 unverified. Relay those notes as printed. `verified` for `codex` holds only
 on the platform and codex-cli version pairs its hostile test ran on (with
-0.17.0, 0.153.4 and 0.162.1 on Windows); with any other, the round records
+0.18.0, 0.153.4 and 0.162.1 on Windows); with any other, the round records
 the version and the declaration carries `unverified` and its item. That is
 the round's to find out, not yours to test. The reviewer has to come from a
 model family other than the one writing the code; that is the point of the
@@ -159,8 +188,12 @@ was registered with `--material agentic`. `ollama`, and every entry outside
 the catalogue, takes no package with material inside until it is registered
 with `--max-inline-bytes N`, N being the bytes that fit in the model's
 effective context window with room for the answer; without it the round
-skips that reviewer (`inline_limit_unset`). How much fits is the owner's to
-say: ask them for the number, do not pick one.
+skips that reviewer (`inline_limit_unset`). The one exception, since 0.18.0:
+when the pull request declares a plan, the commitments it left travel inside
+the package of the diff round even when the diff goes by reference, so an
+entry registered with `--material agentic` and without `--max-inline-bytes`
+gets them anyway, and where the limit was set they count against it. How
+much fits is the owner's to say: ask them for the number, do not pick one.
 
 Since 0.17.0, when git shows a text file of a diff round's range as binary
 (a `-diff` attribute in the repository, for example), the diff travels inside
