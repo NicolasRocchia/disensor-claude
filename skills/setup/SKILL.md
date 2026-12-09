@@ -188,11 +188,12 @@ was registered with `--material agentic`. `ollama`, and every entry outside
 the catalogue, takes no package with material inside until it is registered
 with `--max-inline-bytes N`, N being the bytes that fit in the model's
 effective context window with room for the answer; without it the round
-skips that reviewer (`inline_limit_unset`). How much fits is the owner's to
-say: ask them for the number, do not pick one. Since 0.18.0, when the pull
-request declares a plan, the commitments it left travel inside the package of
-the diff round even when the diff goes by reference, and they count against
-`--max-inline-bytes` where it was set.
+skips that reviewer (`inline_limit_unset`). The one exception, since 0.18.0:
+when the pull request declares a plan, the commitments it left travel inside
+the package of the diff round even when the diff goes by reference, so an
+entry registered with `--material agentic` and without `--max-inline-bytes`
+gets them anyway, and where the limit was set they count against it. How
+much fits is the owner's to say: ask them for the number, do not pick one.
 
 Since 0.17.0, when git shows a text file of a diff round's range as binary
 (a `-diff` attribute in the repository, for example), the diff travels inside
