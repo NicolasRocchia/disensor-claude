@@ -18,9 +18,13 @@ Four rules that sit above the runbook below:
   makes is the declaration's, in step 5.
 - Give every round its own `--result` and `--report` paths and keep the
   earlier ones: the runner overwrites a reused result file. When more than
-  one round ran, the declaration lists the findings and the reviewer of every
-  round, not only the last report. A clean last report does not erase what
-  the earlier ones found.
+  one round got a reviewer's answer, pass all of those results to `new`,
+  oldest first (`--round first.json --round second.json`, since 0.18.0): it
+  anchors the declaration to the last one and prefills the reviewer of that
+  one alone. The
+  declaration still lists the findings and the reviewer of every round, not
+  only the last report. A clean last report does not erase what the earlier
+  ones found.
 - On exit code `4`, read what the round printed and the attempts in the
   result before proposing anything. `not_authenticated` means the
   reviewer's isolated home has no credentials: the owner signs it in from
