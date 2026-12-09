@@ -66,6 +66,14 @@ read the `uses:` line of that workflow: it has to end in a 40-character
 commit SHA, because a tag can be moved. If it still says `@v{{PIN}}`, or a
 WARNING of `--upgrade` sends to `disensor pin`, run it when there is network.
 
+Since 0.18.0 the CLI and the gate's pin move together, in the same pull
+request. `disensor new` of 0.18.0 writes residue/v0.5, which a gate older
+than 0.18.0 does not know, and a 0.18.0 gate rejects by G9 a residue/v0.4
+declaration that a pull request adds. The v0.4 declarations already merged
+keep validating under their own rules. So the change `init --upgrade` makes
+to the workflow goes in the pull request that carries the first declaration
+written with 0.18.0 or later, not in a later one: say so when you propose it.
+
 Three changes of 0.15.0 reach a CI that already ran the gate:
 
 - `disensor gate` exits with 6 when it could not decide (no range, a commit
@@ -106,6 +114,16 @@ Three more come with 0.16.0 and 0.17.0:
   the gate has `if:`, `needs:` or `continue-on-error:`. Relay each WARNING as
   printed and propose the edit; make it only after the user agrees.
 
+Two more come with 0.18.0, besides the pin that moves with the CLI:
+
+- The Action runs the gate with `--no-report`, so it no longer writes the
+  report (`informe-residuo.html`) on the runner: a step of the repository's
+  own that uploads or reads that file finds nothing. `disensor gate` run by
+  hand still writes it.
+- G10 reads the plans a pull request declares and nothing else: a pull
+  request that declares no plan writes no follow-up, and G10 does nothing for
+  it. Reviewing a plan stays optional, and nothing has to be set up for it.
+
 Say which of these the repository has. One more reaches every pull request
 that still changes a path the scope policy demands a review for: some
 declaration has to have seen the tree being merged. The gate compares the
@@ -117,12 +135,16 @@ the base (since 0.17.0); paths the policy exempts do not count (since
 0.16.0). With no witness left, it costs another round.
 
 Two changes reach what earlier rounds left behind. The round result is
-`disensor/round-result/v6` since 0.17.0, and `new --round` still reads v4 and
-v5. The `prompt_hash` of the three packaged briefs changed in 0.16.0 and not
-in 0.17.0, and the `pack_hash` of a diff round over the same range changed in
-0.17.0; a declaration already emitted keeps the hashes of its round. A script
-of the repository's own that checks the version of a result or compares
-those hashes with fixed values has to follow.
+`disensor/round-result/v7` since 0.18.0: `new --round` still reads v4 to v6,
+and a `new --round` older than 0.18.0 does not read v7. The `prompt_hash` of
+the three packaged briefs changed in 0.16.0 and in neither 0.17.0 nor 0.18.0.
+The `pack_hash` of a diff round over the same range changed in 0.17.0, and in
+0.18.0 only when the commitments of a plan the pull request declares travel
+in the package; a declaration already emitted keeps the hashes of its round.
+A script of the repository's own that checks the version of a result or
+compares those hashes with fixed values has to follow. So does one that reads
+what `disensor` prints on Windows: since 0.18.0 every subcommand writes UTF-8
+when its output is redirected, instead of the local code page.
 
 To try disensor without touching CI, `disensor init --no-claude --no-workflow`
 does the same without the workflow. The workflow runs the gate on every pull
@@ -160,7 +182,10 @@ the catalogue, takes no package with material inside until it is registered
 with `--max-inline-bytes N`, N being the bytes that fit in the model's
 effective context window with room for the answer; without it the round
 skips that reviewer (`inline_limit_unset`). How much fits is the owner's to
-say: ask them for the number, do not pick one.
+say: ask them for the number, do not pick one. Since 0.18.0, when the pull
+request declares a plan, the commitments it left travel inside the package of
+the diff round even when the diff goes by reference, and they count against
+`--max-inline-bytes` where it was set.
 
 Since 0.17.0, when git shows a text file of a diff round's range as binary
 (a `-diff` attribute in the repository, for example), the diff travels inside
