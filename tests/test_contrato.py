@@ -26,17 +26,21 @@ COMPONENT_KEYS = (
     "workflows", "experimental", "channels", "skills",
 )
 
+DIRECTORY_FILE_TYPES = {
+    ".md", ".txt", ".json", ".yaml", ".yml", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico",
+}
+
 
 def read(path: str) -> str:
     return (ROOT / path).read_bytes().decode("utf-8").replace(chr(13) + chr(10), chr(10))
 
 
 def manifest() -> dict:
-    return json.loads(read(".claude-plugin/plugin.json"))
+    return json.loads(read("plugin/.claude-plugin/plugin.json"))
 
 
 def skill(name: str) -> str:
-    return read(f"skills/{name}/SKILL.md")
+    return read(f"plugin/skills/{name}/SKILL.md")
 
 
 def cli_or_fail() -> None:
@@ -59,7 +63,7 @@ def test_the_generated_texts_match_what_is_committed():
 def test_every_copy_of_the_pin_is_the_same_version():
     """The pin lives in the generator; CI, the README and the setup skill repeat it."""
     assert manifest()["metadata"]["disensor"] == generar.PIN
-    for path in (".github/workflows/ci.yml", "README.md", "skills/setup/SKILL.md"):
+    for path in (".github/workflows/ci.yml", "README.md", "plugin/README.md", "plugin/skills/setup/SKILL.md"):
         found = set(re.findall(r"disensor==([0-9][^\s\"'`]*)", read(path)))
         assert found == {generar.PIN}, (path, found)
     assert "{{PIN}}" not in skill("setup")
@@ -70,7 +74,7 @@ def test_the_plugin_is_skills_only():
     chat and Cowork refuse a plugin with bin/, and hooks are code the plugin
     would run on every session."""
     for forbidden in ("bin", "hooks", ".mcp.json", ".lsp.json", "agents", "commands"):
-        assert not (ROOT / forbidden).exists(), forbidden
+        assert not (generar.PLUGIN / forbidden).exists(), forbidden
     assert not (set(manifest()) & set(COMPONENT_KEYS)), "component declared in plugin.json"
     market = json.loads(read(".claude-plugin/marketplace.json"))
     for entry in market["plugins"]:
@@ -78,6 +82,20 @@ def test_the_plugin_is_skills_only():
     for name in ("setup", "round"):
         frontmatter = skill(name).split("---")[1]
         assert "hooks:" not in frontmatter, f"{name}: hooks in the skill frontmatter"
+
+
+def test_the_plugin_folder_only_has_files_the_directory_accepts():
+    refused = [
+        path.relative_to(ROOT).as_posix()
+        for path in generar.PLUGIN.rglob("*")
+        if path.is_file() and path.suffix.lower() not in DIRECTORY_FILE_TYPES
+    ]
+    assert not refused, f"refused from an organization that is not Verified: {refused}"
+
+
+def test_the_marketplace_serves_the_plugin_folder():
+    market = json.loads(read(".claude-plugin/marketplace.json"))
+    assert [entry["source"] for entry in market["plugins"]] == ["./plugin"]
 
 
 def test_the_runbook_does_not_fetch_instructions_at_run_time():
@@ -88,7 +106,7 @@ def test_the_runbook_does_not_fetch_instructions_at_run_time():
     flat = " ".join(skill("round").split())
     assert "`disensor guide` explains" not in flat
     assert "references/guide.md" in flat
-    guide = " ".join(read("skills/round/references/guide.md").split())
+    guide = " ".join(read("plugin/skills/round/references/guide.md").split())
     assert "`disensor guide` explains" not in guide
     assert "# Running a review event" not in guide
 
