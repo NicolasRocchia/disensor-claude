@@ -69,9 +69,10 @@ anywhere.
   lists it under deployment requirements.
 
 The runbook in `skills/round/SKILL.md` and the filling guide in
-`skills/round/references/guide.md` are generated from the pinned CLI
-(`tools/generar.py`), not copied by hand. `tests/test_contrato.py` regenerates
-them and fails on any drift.
+`skills/round/references/guide.md` are generated from the pinned CLI, not
+copied by hand: the
+[repository](https://github.com/NicolasRocchia/disensor-claude) regenerates
+them on every change and fails on any drift.
 
 ## Where it works
 
@@ -85,21 +86,6 @@ disensor collects nothing. The only data that leaves your machine goes where
 you send it: to the reviewer you registered and consented to, and to PyPI and
 GitHub when you install or scaffold. The full statement is at
 [disensor.dev/privacy](https://disensor.dev/privacy/).
-
-## Development
-
-```
-pip install disensor==0.18.0 pytest
-python tools/generar.py      # regenerate the skills from the pinned CLI
-pytest -q                    # the contract: generated texts, pin, skills-only
-claude plugin validate --strict .
-claude --plugin-dir .        # try it in a session
-```
-
-To move to a new disensor release: change `PIN` in `tools/generar.py`,
-install that version and regenerate. The tests name every other place that
-carries the version (`plugin.json`, the CI workflow, this README) until they
-all agree. Then raise the plugin `version`.
 
 ## Support and license
 
