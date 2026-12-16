@@ -34,6 +34,43 @@ In claude.ai or the Claude desktop app, open **Customize > Plugins > Add >
 Add marketplace** and enter `NicolasRocchia/disensor-claude`. A plugin added
 there also reaches Cowork and Claude Code on the same account.
 
+## Examples
+
+In Claude Code, inside a git repository:
+
+1. Set it up:
+
+   ```
+   Set up disensor in this repository
+   ```
+
+   Claude checks the CLI, asks before installing it, scaffolds the repository
+   and proposes a reviewer. It ends with what is left for you to run: the
+   consent and, for `codex`, the login.
+
+2. Review a branch before its pull request, with your work already committed:
+
+   ```
+   /disensor:round review this branch against main
+   ```
+
+   The reviewer attacks the diff and Claude checks each finding against the
+   code, fixes what is real and refutes the rest with evidence. If something
+   changed, the round runs again. The branch ends with its declaration in
+   `.residue/` and the gate green.
+
+3. Review a plan before writing the code:
+
+   ```
+   /disensor:round review the plan in docs/plan.md
+   ```
+
+   The same cycle over the document instead of a diff, when being wrong is
+   still cheap.
+
+If a round stops, it prints why and what to run next. A missing consent or
+login is yours to give, and Claude asks you for it.
+
 ## What it does on your machine
 
 Everything happens through the `disensor` CLI, a Python package on PyPI. The
