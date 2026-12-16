@@ -1,6 +1,6 @@
 """Regenerates the texts this plugin takes from the disensor CLI it pins.
 
-The runbook in skills/round/SKILL.md and the filling guide in its references/
+The runbook in plugin/skills/round/SKILL.md and the filling guide in its references/
 come from the pinned disensor, never from a hand copy: `disensor init --show`
 prints the runbook the CLI writes as a repository skill, and `disensor guide`
 prints that runbook followed by the filling guide. The setup skill takes the
@@ -8,7 +8,7 @@ pinned version from here. tests/test_contrato.py regenerates everything and
 compares it with what is committed, so a drift between the plugin and the CLI
 fails before it ships instead of after.
 
-Run it from the plugin root with the pinned disensor on PATH:
+Run it from the repository root with the pinned disensor on PATH:
 
     python tools/generar.py
 """
@@ -22,6 +22,7 @@ from pathlib import Path
 PIN = "0.18.0"
 
 ROOT = Path(__file__).resolve().parent.parent
+PLUGIN = ROOT / "plugin"
 RUNBOOK_HEADER = "# .claude/skills/disensor/SKILL.md"
 GUIDE_HEADER = "# How to fill a residue declaration"
 LF = chr(10)
@@ -148,9 +149,9 @@ def setup_skill(pin: str) -> str:
 
 def generate(pin: str) -> dict[Path, str]:
     return {
-        ROOT / "skills" / "round" / "SKILL.md": round_skill(pin),
-        ROOT / "skills" / "round" / "references" / "guide.md": guide_reference(pin),
-        ROOT / "skills" / "setup" / "SKILL.md": setup_skill(pin),
+        PLUGIN / "skills" / "round" / "SKILL.md": round_skill(pin),
+        PLUGIN / "skills" / "round" / "references" / "guide.md": guide_reference(pin),
+        PLUGIN / "skills" / "setup" / "SKILL.md": setup_skill(pin),
     }
 
 

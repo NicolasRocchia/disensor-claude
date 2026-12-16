@@ -10,7 +10,7 @@
   "plugins": [
     {
       "name": "disensor",
-      "source": "./",
+      "source": "./plugin",
       "description": "Run a cross-model adversarial review round with the disensor CLI and declare its residue.",
       "category": "development"
     }

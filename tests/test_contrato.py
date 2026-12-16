@@ -32,11 +32,11 @@ def read(path: str) -> str:
 
 
 def manifest() -> dict:
-    return json.loads(read(".claude-plugin/plugin.json"))
+    return json.loads(read("plugin/.claude-plugin/plugin.json"))
 
 
 def skill(name: str) -> str:
-    return read(f"skills/{name}/SKILL.md")
+    return read(f"plugin/skills/{name}/SKILL.md")
 
 
 def cli_or_fail() -> None:
@@ -59,7 +59,7 @@ def test_the_generated_texts_match_what_is_committed():
 def test_every_copy_of_the_pin_is_the_same_version():
     """The pin lives in the generator; CI, the README and the setup skill repeat it."""
     assert manifest()["metadata"]["disensor"] == generar.PIN
-    for path in (".github/workflows/ci.yml", "README.md", "skills/setup/SKILL.md"):
+    for path in (".github/workflows/ci.yml", "plugin/README.md", "plugin/skills/setup/SKILL.md"):
         found = set(re.findall(r"disensor==([0-9][^\s\"'`]*)", read(path)))
         assert found == {generar.PIN}, (path, found)
     assert "{{PIN}}" not in skill("setup")
@@ -70,7 +70,7 @@ def test_the_plugin_is_skills_only():
     chat and Cowork refuse a plugin with bin/, and hooks are code the plugin
     would run on every session."""
     for forbidden in ("bin", "hooks", ".mcp.json", ".lsp.json", "agents", "commands"):
-        assert not (ROOT / forbidden).exists(), forbidden
+        assert not (generar.PLUGIN / forbidden).exists(), forbidden
     assert not (set(manifest()) & set(COMPONENT_KEYS)), "component declared in plugin.json"
     market = json.loads(read(".claude-plugin/marketplace.json"))
     for entry in market["plugins"]:
@@ -88,7 +88,7 @@ def test_the_runbook_does_not_fetch_instructions_at_run_time():
     flat = " ".join(skill("round").split())
     assert "`disensor guide` explains" not in flat
     assert "references/guide.md" in flat
-    guide = " ".join(read("skills/round/references/guide.md").split())
+    guide = " ".join(read("plugin/skills/round/references/guide.md").split())
     assert "`disensor guide` explains" not in guide
     assert "# Running a review event" not in guide
 
