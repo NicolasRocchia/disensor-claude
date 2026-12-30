@@ -78,7 +78,7 @@ plugin itself bundles no executable, hook or server, and sends nothing
 anywhere.
 
 - `/disensor:setup` checks `disensor --version`. If the CLI is missing it
-  proposes `pipx install disensor==0.18.0`, the exact version this plugin was
+  proposes `pipx install disensor==0.19.0`, the exact version this plugin was
   written for, and runs it only after you approve. Then it runs
   `disensor init --no-claude` at the repository root, which writes
   `disensor.config.json`, the CI gate workflow and a `.gitignore` line, and

@@ -22,7 +22,7 @@ What it does, what it runs on your machine and what it sends is in
 ## Development
 
 ```
-pip install disensor==0.18.0 pytest
+pip install disensor==0.19.0 pytest
 python tools/generar.py      # regenerate the skills from the pinned CLI
 pytest -q                    # the contract: generated texts, pin, skills-only
 claude plugin validate --strict ./plugin

@@ -19,7 +19,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-PIN = "0.18.0"
+PIN = "0.19.0"
 
 ROOT = Path(__file__).resolve().parent.parent
 PLUGIN = ROOT / "plugin"
