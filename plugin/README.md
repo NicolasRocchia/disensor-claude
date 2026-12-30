@@ -14,8 +14,9 @@ skill is marked so that Claude does not load it on its own.
 ## What it needs
 
 The `disensor` CLI, 0.19.0 or newer, already on your machine: the plugin does
-not put it there. [disensor.dev](https://disensor.dev/tool/reference/) says how
-to get it. If it is missing or older, `/disensor:setup` says so and stops.
+not put it there. It is open source, under the MIT licence, by the author of
+this plugin. [disensor.dev](https://disensor.dev/tool/reference/) says how to
+get it. If it is missing or older, `/disensor:setup` says so and stops.
 
 A round also needs a reviewer from another model family, reached through its
 own command line, such as `codex` or `gemini`.
@@ -83,6 +84,13 @@ to the machine and sends nothing anywhere.
   also serve cloud models (`:cloud`) or talk to a server elsewhere, and the
   CLI cannot tell them apart, so it asks for the consent for `ollama` too, and
   the setup skill checks both before registering it.
+- Claude shows each setup command before running it, and runs the ones that
+  write something only after you agree. What they leave behind is in two
+  places. In your repository: the files above. In the `.disensor` folder of
+  your home: the reviewers you registered, the consents you gave and, for
+  `codex`, its isolated home with your sign-in. `disensor reviewer remove`
+  takes a reviewer out, `disensor reviewer consent` with `--revoke` withdraws
+  a consent, and deleting that folder removes everything kept there.
 - The declaration lands in `.residue/` of your repository, in its own commit,
   and the gate validates it on the pull request. Making that check required
   for merging is a branch protection setting on your side; disensor's README
