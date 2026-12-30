@@ -63,8 +63,11 @@ def test_the_generated_texts_match_what_is_committed():
 def test_every_copy_of_the_pin_is_the_same_version():
     """The pin lives in the generator; CI, the README and the setup skill repeat it."""
     assert manifest()["metadata"]["disensor"] == generar.PIN
-    for path in (".github/workflows/ci.yml", "README.md", "plugin/README.md", "plugin/skills/setup/SKILL.md"):
+    for path in (".github/workflows/ci.yml", "README.md"):
         found = set(re.findall(r"disensor==([0-9][^\s\"'`]*)", read(path)))
+        assert found == {generar.PIN}, (path, found)
+    for path in ("README.md", "plugin/README.md", "plugin/skills/setup/SKILL.md"):
+        found = set(re.findall(r"([0-9]+\.[0-9]+\.[0-9]+) or newer", read(path)))
         assert found == {generar.PIN}, (path, found)
     assert "{{PIN}}" not in skill("setup")
 
@@ -91,6 +94,46 @@ def test_the_plugin_folder_only_has_files_the_directory_accepts():
         if path.is_file() and path.suffix.lower() not in DIRECTORY_FILE_TYPES
     ]
     assert not refused, f"refused from an organization that is not Verified: {refused}"
+
+
+# Lo que el control "Commands in the plugin's text" del directorio rechazo en
+# la 0.5.1 (16/12/2026), segun el propio hallazgo. Compara palabras, no
+# sentido, y esta lista tambien: es una guarda contra volver a escribirlo, no
+# una copia de su control, que es mas amplio y solo corre en el portal. Los
+# comandos de `disensor` no estan aca a proposito: son lo que el plugin hace.
+DIRECTORY_REFUSES = {
+    "install step": r"\b(?:un|re)?install(?:s|ed|ing|ation)?\b|\bdownload",
+    "package manager": r"\b(?:pip|pipx|pypi|npm|npx|yarn|pnpm|uvx|brew|winget|apt)\b",
+    "shell command": r"\b(?:curl|wget|sudo|chmod|Get-Command)\b",
+    "variable": r"\$\{?[A-Za-z_]|\b[A-Z]+_(?:TOKEN|HOME|HOST|KEY|URL)\b",
+    "settings or agent file": r"\b(?:CLAUDE|AGENTS|GEMINI)\.md\b|\.claude/|\.mcp\.json|settings\.json"
+                              r"|config\.json|\.gitignore|\.env\b|\.ya?ml\b",
+    "Claude Code option": r"--(?:allowed|dangerously|safe-mode|marketplace|plugin-dir)",
+    "character code": r"&#?\w+;",
+}
+
+
+def test_the_plugin_text_has_nothing_the_directory_refuses():
+    found = []
+    for path in sorted(generar.PLUGIN.rglob("*")):
+        if path.suffix not in {".md", ".json"}:
+            continue
+        name = path.relative_to(ROOT).as_posix()
+        for number, line in enumerate(read(name).splitlines(), 1):
+            for what, pattern in DIRECTORY_REFUSES.items():
+                hit = re.search(pattern, line, re.IGNORECASE if what == "install step" else 0)
+                if hit:
+                    found.append(f"{name}:{number}: {what}: {hit.group(0)}")
+    assert not found, chr(10).join(found)
+
+
+def test_the_plugin_says_what_it_runs():
+    """Taking the install steps out must not take the disclosure with them: the
+    README still says that a round hands the material to another model."""
+    text = " ".join(read("plugin/README.md").split())
+    for said in ("does not put it there", "`disensor round`", "sends the material to its provider",
+                 "`disensor init --no-claude`", "`disensor reviewer consent`"):
+        assert said in text, said
 
 
 def test_the_marketplace_serves_the_plugin_folder():

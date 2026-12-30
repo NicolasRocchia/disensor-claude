@@ -7,7 +7,7 @@ The procedure is the runbook in SKILL.md. The section "The round, and then the d
 This guide is the single source of truth for filling the artifact that
 `disensor new` creates under `.residue/`. It ships inside the package:
 `disensor guide` prints it, after the event runbook, for any coding agent. What
-`disensor init` installs as a Claude Code skill is that runbook, not this
+`disensor init` writes as a Claude Code skill is that runbook, not this
 guide; the skill sends here for every field.
 
 The validator (`disensor validate`) enforces much of what is described here,
@@ -193,8 +193,7 @@ the gate notes that the follow-up was not evaluated and does not fail for it.
   that neutralises, for concrete CLI versions and conditions, the enumerated
   sources the CLI loads on its own before your brief: the instruction files
   of the repository under review and, for the `codex` recipe, what the
-  machine adds (its global `AGENTS.md`, skills, plugins, apps, hooks,
-  memories, agent roles and the inherited environment), each with a hostile
+  machine adds (its global instructions, its extensions and memories, and the inherited environment), each with a hostile
   test behind it, and only on the platforms and CLI versions that test ran
   on: the round records the CLI version, and any other combination is
   declared `unverified`; `unverified` otherwise. It does not cover managed
@@ -266,15 +265,13 @@ info), `title`, `description`, `location` (full profile only), and:
 
     Quote the minimum that proves the point: evidence lives in git forever,
     and this is the field where something sensitive gets pasted without
-    anyone noticing. If the fragment carries identifiers, personal data or
-    credentials, use `hash` or `link` instead of `text`. And if you did paste
+    anyone noticing. If the fragment carries identifiers, personal data or secrets, use `hash` or `link` instead of `text`. And if you did paste
     a secret, rotate it; do not trust deletion. A rewritten history breaks
     the commit ids the whole system anchors to, and git keeps the original
     blob anyway.
 
     A pattern worth knowing before you refute it: the reviewer reports the
-    repository's own instruction files (`AGENTS.md`, `CLAUDE.md`, a skill, a
-    runbook) or an earlier declaration in `.residue/` as text addressed to
+    repository's own instruction files (those written for coding agents, a skill, a runbook) or an earlier declaration in `.residue/` as text addressed to
     it. Those files address whoever works in the repository, and the
     catalogued recipe the runner uses is the one whose hardening flags keep
     them from being loaded (#91). If the round ran with that recipe, this is

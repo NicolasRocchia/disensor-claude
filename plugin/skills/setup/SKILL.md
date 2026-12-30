@@ -1,70 +1,57 @@
 ---
 name: setup
-description: Set up disensor in the current repository with the disensor CLI pinned to 0.19.0. Use when the user asks to install, set up or configure disensor.
+description: Set up the current repository for disensor with the disensor CLI, 0.19.0 or newer, already on this machine. Use when the user asks to set up or configure disensor.
 ---
 
 # Setting up disensor
 
-Everything here runs on the user's machine through the `disensor` CLI, a
-Python package on PyPI. This plugin installs nothing by itself: show every
-command before running it, and run the ones that install software only after
-the user agrees to that exact command.
+Everything here runs on the user's machine through the `disensor` CLI, which
+the user puts there on their own. This plugin does not add software to the
+machine and does not propose a command that does.
 
 ## 1. Check which CLI the shell resolves
 
 Run `disensor --version`.
 
 - It prints `disensor 0.19.0`: go to step 2.
-- It prints another version, or nothing: this plugin was written for 0.19.0.
-  Propose `pipx install --force disensor==0.19.0` (`pipx install
-  disensor==0.19.0` when it is not installed at all) and run it only after
-  the user agrees. pipx installs from the index pip is configured to use,
-  PyPI unless this machine overrides it: if `pip config list` or the
-  environment (`PIP_INDEX_URL`, `PIP_EXTRA_INDEX_URL`) names another index,
-  say so and let the user decide before installing. Never install another
-  version or another package.
-- After installing, run `disensor --version` again. If the shell still
-  resolves another copy, an older `disensor` comes first on PATH: show where
-  each one is (`which -a disensor`; on Windows `where.exe disensor`, or
-  `Get-Command disensor -All` in PowerShell, where `where` alone is an alias
-  of `Where-Object`) and stop until the user sorts it out. Every later
-  command uses whatever the shell resolves, so this check is the one that
-  matters.
+- It prints a newer version: say so and go on. This text was written for
+  0.19.0: where the CLI prints something else, what the CLI prints is right.
+- It prints an older version, or the command does not exist: stop here. Tell
+  the user that the plugin needs the disensor CLI, 0.19.0 or newer, that it
+  runs on Python 3.10 or newer, and that disensor's own documentation, linked
+  from this plugin's page, says how to get it. Getting it is theirs to do:
+  do not look for a way to do it for them. They come back to this step from a
+  new terminal, so that the shell sees the new command.
 
-The CLI needs Python 3.10 or newer and `pipx`. If `pipx` is missing, say so
-and propose the install pipx documents for the platform, run from the user's
-home directory and not from the repository: `brew install pipx` on macOS,
-`py -m pip install --user pipx` on Windows, the distribution package or
-`python3 -m pip install --user pipx` on Linux; then `pipx ensurepath`. The
-home directory matters because `python -m` looks in the current directory
-first, so a repository can carry a `pip.py` or `pipx.py` that would run
-instead. `ensurepath` changes PATH for new shells only: the user opens a new
-terminal, starts Claude Code there, and comes back to step 1 so the CLI gets
-installed and checked. If the machine has no Python 3.10 or newer, stop and
-say what is missing; do not install Python.
+If the user already updated the CLI and the shell still answers with an older
+version, another copy comes first in the search path: say so, and stop until
+they sort it out. Every later command uses whatever the shell resolves, so
+this check is the one that matters.
 
 ## 2. Scaffold the repository
 
-From the repository root, run `disensor init --no-claude`. It writes
-`disensor.config.json` (the criticality level, versioned with the code), the
-CI gate workflow pinned to the commit of the release tag, and a `.gitignore`
-line for the report the gate writes. `--no-claude` is deliberate: this plugin
-carries the runbook, so the CLI does not write its own CLAUDE.md section or
-repository skill.
+From the repository root, run `disensor init --no-claude`. It writes three
+things in the repository: disensor's configuration file (the criticality
+level, versioned with the code), the CI gate workflow pinned to the commit of
+the release tag, and an ignore line for the report the gate writes. Tell the
+user which files it named. `--no-claude` is deliberate: this plugin carries
+the runbook, so the CLI does not write its own section in the repository's
+instructions for Claude, nor its own repository skill.
 
-What `init` keeps, it does not update. If the repository already has a
-`## disensor` section in `CLAUDE.md` or a `.claude/skills/disensor/` directory
-from an earlier `disensor init`, say so: that section may tell Claude to run
+What `init` keeps, it does not update. If an earlier `disensor init` left a
+section titled `disensor` in the repository's instructions for Claude, or a
+repository skill named `disensor`, say so: that section may tell Claude to run
 rounds on its own, which this plugin does not do, and that skill duplicates
 this runbook. Let the user decide whether to remove them; do not remove them
-yourself. If `.github/workflows/disensor.yml` already exists, run
-`disensor init --upgrade --no-claude` to bring the gate to 0.19.0. With
-network it resolves tag `v0.19.0` and pins the `uses:` line to that commit,
-also when the line was left on the tag; without network it leaves the
-workflow as it is and prints a WARNING that sends to `disensor pin`. Then
-read the `uses:` line of that workflow: it has to end in a 40-character
-commit SHA, because a tag can be moved. If it still says `@v0.19.0`, or a
-WARNING of `--upgrade` sends to `disensor pin`, run it when there is network.
+yourself. If the repository already has the disensor gate workflow, run
+`disensor init --upgrade --no-claude` to bring the gate to the version of the
+CLI. With network it resolves the tag of that version and pins the `uses:`
+line to its commit, also when the line was left on the tag; without network
+it leaves the workflow as it is and prints a WARNING that sends to `disensor
+pin`. Then read the `uses:` line of that workflow: it has to end in a
+40-character commit SHA, because a tag can be moved. If it still ends in a
+tag, or a WARNING of `--upgrade` sends to `disensor pin`, run it when there
+is network.
 
 Since 0.18.0 the CLI and the gate's pin move together, in the same pull
 request. `disensor new` of 0.18.0 writes residue/v0.5, which a gate older
@@ -82,10 +69,10 @@ Three changes of 0.15.0 reach a CI that already ran the gate:
   that `init` writes fails the check on any exit other than 0; a step of the
   repository's own that compares the exit code with 1 lets an undecided gate
   through.
-- The Action installs disensor in an environment of its own, outside the
-  job's Python: a later step that calls `disensor` or imports `jsonschema`
-  counting on it no longer finds them.
-- The Action installs from wheels only, so CPython 3.13 free-threaded,
+- The Action keeps disensor in an environment of its own, outside the job's
+  Python: a later step that calls `disensor` or imports `jsonschema` counting
+  on it no longer finds them.
+- The Action takes prebuilt packages only, so CPython 3.13 free-threaded,
   CPython 3.10 on Windows ARM and PyPy 3.10 cannot run it. The workflow
   that `init` writes runs on `ubuntu-latest` with the Action's default Python;
   in an existing one, read its `python-version` input and its runner.
@@ -94,7 +81,7 @@ Three more come with 0.16.0 and 0.17.0:
 
 - On a `pull_request` event without an explicit `--base`, the gate reads the
   pull request and the current tip of its target branch from the GitHub API
-  instead of taking the base from the event, so it needs `GITHUB_TOKEN` with
+  instead of taking the base from the event, so it needs the job's token with
   `pull-requests: read` and `contents: read`. The Action passes its
   `github-token` input, `github.token` by default, and the workflow that
   `init` writes grants both (`contents: read`, `pull-requests: write`).
@@ -130,6 +117,12 @@ Three more come with 0.18.0, besides the pin that moves with the CLI:
   follow-up rows for it, and G10 asks nothing of it beyond rejecting a row
   that names a commitment the pull request does not have. Reviewing a plan
   stays optional, and nothing has to be set up for it.
+
+One comes with 0.19.0. R16 refuses a declaration whose `created_at` or
+`lead_acceptance.date` is not a date-time with its zone. It reaches the
+residue/v0.5 declarations already written: `disensor new` always wrote
+`created_at` that way, so the case to look for is a `lead_acceptance.date`
+written by hand as a bare day.
 
 Say which of these the repository has. One more reaches every pull request
 that still changes a path the scope policy demands a review for: some
@@ -201,35 +194,34 @@ the package for every reviewer, `codex` and entries registered with
 `--material agentic` included, built without the repository's attributes; an
 entry outside the catalogue still takes it only with `--max-inline-bytes`.
 That needs git 2.41 or newer on the machine that runs the round: with an
-older one the round refuses and names the files. Run `git --version` and, if
-it is older, say so; updating git is the user's call.
+older one the round refuses and names the files. Check the version of git and,
+if it is older, say so; updating git is the user's call.
 
 On Windows, check what `claude` or `gemini` resolves to before registering
-it (`Get-Command <id> -All` in PowerShell). The round never hands the
-package to a `.cmd` or `.bat` launcher (npm installs a `.cmd`), because
-`cmd.exe` cuts it at its first line break. And both get the package as an
-argument: the whole command line, package and quoting included, holds at
-most 32,767 UTF-16 code units, which leaves room for a diff of about 20 KB.
+it: a program, or a batch script that launches it. The round never hands the
+package to a batch script, because the Windows command interpreter cuts it at
+its first line break. And both get the package as an argument: the whole
+command line, package and quoting included, holds at most 32,767 UTF-16 code
+units, which leaves room for a diff of about 20 KB.
 When the launcher is a script or the package does not fit, the round skips
 that reviewer before sending anything: say so before registering one there.
 
-The `codex` recipe runs from an isolated `CODEX_HOME`
-(`~/.disensor/reviewers/codex/home`, policy `codex_home/1`) with nothing of
-the user's own codex configuration in it, so that home needs its own
-credentials: `disensor reviewer login codex`, once per machine. The owner
-runs it from their terminal, because it signs the home in with their account
-(the browser flow, or `--device-auth`; `--with-api-key` reads a key from
-standard input). Never run it yourself: show the command and say why it is
-theirs. disensor never reads, copies or stores those credentials. To know
-whether the home is signed in, `disensor reviewer login codex --status`
-only asks the CLI, and that one you can run. A `codex` entry whose home was
+The `codex` recipe runs from an isolated home that disensor keeps in the
+user's own directory (policy `codex_home/1`), with nothing of the user's own
+codex configuration in it, so that home needs its own sign-in: `disensor
+reviewer login codex`, once per machine. The owner runs it from their
+terminal, because it signs the home in with their account; the command's own
+help lists the ways to do it. Never run it yourself: show the command and say
+why it is theirs. disensor never reads, copies or stores what the owner signs
+in with. To know whether the home is signed in, `disensor reviewer login codex
+--status` only asks the CLI, and that one you can run. A `codex` entry whose home was
 never signed in ends its attempt in `not_authenticated`, and the round moves
 on to the next reviewer or exits with 4 when there is none.
 
 A catalogue entry keeps the command and the isolation policy of the day it
 was registered: when a later disensor changes that recipe, as `claude` did
-when it gained `--safe-mode`, `codex` when it moved into the isolated home in
-0.14.0, and `claude` and `gemini` when they started passing `--model` in
+when it started running in safe mode, `codex` when it moved into the isolated
+home in 0.14.0, and `claude` and `gemini` when they started passing `--model` in
 0.15.0, the round leaves the entry out of its chain. It says to remove it and
 add it again only when no other reviewer is left, and `list` does not flag
 it: a `claude` or `gemini` entry whose `command` in `list` has no `{model}`
@@ -244,15 +236,15 @@ material under review. Do not run a candidate to inspect it, not even with
 `--help`: propose it, show exactly what `reviewer add` prints, and let the
 owner approve it; never pass `--yes` for them.
 
-A downloaded model served by an Ollama server on this machine keeps
-everything on it, but Ollama also serves cloud models (names ending in
-`:cloud`), whose prompts go to Ollama's servers, and `OLLAMA_HOST` can point
-the client at a server elsewhere. The CLI cannot tell them apart, so since
-0.16.0 the catalogue marks `ollama` with unknown egress: `add` asks for
+A model that an Ollama server runs on this machine keeps everything on it,
+but Ollama also serves cloud models (names ending in `:cloud`), whose prompts
+go to Ollama's servers, and the client can be pointed at a server elsewhere
+through Ollama's host variable in the environment. The CLI cannot tell them
+apart, so since 0.16.0 the catalogue marks `ollama` with unknown egress: `add` asks for
 `--yes` as it does for a cloud reviewer, and the round skips an `ollama`
 entry as `no_consent` until the owner gives the consent of step 4 in that
 repository, also when the entry was registered before 0.16.0. Before
-registering `ollama`, check the model name and whether `OLLAMA_HOST` is set;
+registering `ollama`, check the model name and whether that variable is set;
 if either sends the material out, say so and let the user choose.
 
 ## 4. Stop at the consent
@@ -272,8 +264,8 @@ isolated home in with their account.
 
 ## 5. Report
 
-Say what was installed and which `disensor` the shell resolves, what `init`
-wrote or kept, which reviewer is registered and, when it has an isolated
+Say which `disensor` the shell resolves and its version, what `init` wrote or
+kept, which reviewer is registered and, when it has an isolated
 home, whether it is signed in, and what is still the owner's to do: the
 `login`, the `consent`, the number for `--max-inline-bytes`, or several of
 them. The round is `/disensor:round`, and the user invokes it.
