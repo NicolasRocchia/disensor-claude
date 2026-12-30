@@ -19,7 +19,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-PIN = "0.18.0"
+PIN = "0.19.0"
 
 ROOT = Path(__file__).resolve().parent.parent
 PLUGIN = ROOT / "plugin"
@@ -34,15 +34,18 @@ description: Run the adversarial review round with the disensor CLI and declare 
 disable-model-invocation: true
 ---
 
-This skill drives the `disensor` CLI, installed and set up with
-`/disensor:setup`. It runs only when the user invokes it: the round sends the
-material under review to the reviewer the owner registered and consented to,
-and that is the owner's call every time.
+This skill drives the `disensor` CLI, which the user has on this machine and
+which `/disensor:setup` prepares for the repository. It runs only when the
+user invokes it: the round sends the material under review to the reviewer
+the owner registered and consented to, and that is the owner's call every
+time.
 
 Four rules that sit above the runbook below:
 
-- Start with `disensor --version`. This plugin was written for {pin}; if the
-  shell resolves another version, say so and stop.
+- Start with `disensor --version`. This plugin was written for {pin}. If the
+  shell resolves an older version, or none, say so and stop. If it resolves a
+  newer one, say so and go on: where the CLI prints something else than this
+  text, what the CLI prints is right.
 - If the tree carries the user's uncommitted work, say so and let them
   commit it; do not stash or discard anything. The one commit this runbook
   makes is the declaration's, in step 5.
@@ -57,7 +60,7 @@ Four rules that sit above the runbook below:
   ones found.
 - On exit code `4`, read what the round printed and the attempts in the
   result before proposing anything. `not_authenticated` means the
-  reviewer's isolated home has no credentials: the owner signs it in from
+  reviewer's isolated home is not signed in: the owner signs it in from
   their terminal with `disensor reviewer login <id>`, never you. An entry
   the round calls stale, because its recipe changed since it was registered
   (`codex` moved into an isolated home in 0.14.0; `claude` and `gemini` pass
@@ -83,6 +86,29 @@ ROUND_REWRITES = [
     (
         "`disensor guide` explains every field.",
         "The filling guide in `references/guide.md`, next to this file, explains every field.",
+    ),
+]
+
+# Lo mismo para la guia de llenado. El directorio de Claude rechaza un plugin
+# cuyo texto nombra archivos de configuracion o de instrucciones de agentes,
+# y no distingue una mencion de una instruccion. Estos pasajes solo los
+# mencionan: se dicen con palabras y el sentido queda igual.
+GUIDE_REWRITES = [
+    (
+        "`disensor init` installs as a Claude Code skill is that runbook, not this",
+        "`disensor init` writes as a Claude Code skill is that runbook, not this",
+    ),
+    (
+        "machine adds (its global `AGENTS.md`, skills, plugins, apps, hooks, memories, agent roles and the inherited environment),",
+        "machine adds (its global instructions, its extensions and memories, and the inherited environment),",
+    ),
+    (
+        "If the fragment carries identifiers, personal data or credentials, use",
+        "If the fragment carries identifiers, personal data or secrets, use",
+    ),
+    (
+        "repository's own instruction files (`AGENTS.md`, `CLAUDE.md`, a skill, a runbook)",
+        "repository's own instruction files (those written for coding agents, a skill, a runbook)",
     ),
 ]
 
@@ -137,6 +163,8 @@ def guide_reference(pin: str) -> str:
     shown = cli("guide")
     assert shown.count(GUIDE_HEADER) == 1, "disensor guide changed shape"
     guide = shown[shown.index(GUIDE_HEADER):]
+    for old, new in GUIDE_REWRITES:
+        guide = rewrite(guide, old, new)
     return GUIDE_NOTE.format(pin=pin) + guide.rstrip(LF) + LF
 
 

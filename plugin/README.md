@@ -5,34 +5,20 @@ A Claude plugin that runs a cross-model adversarial review round with the
 residue: the versioned record of what the review could not establish,
 validated locally and enforced by a CI gate.
 
-The plugin is two skills. `/disensor:setup` gets the CLI installed and the
-repository scaffolded. `/disensor:round` runs the round against a reviewer
-from another model family, has Claude verify every finding against the code,
-and fills the declaration that goes into the pull request. Only you can start
-a round: the skill is marked so that Claude does not load it on its own.
+The plugin is two skills. `/disensor:setup` checks the CLI and scaffolds the
+repository. `/disensor:round` runs the round against a reviewer from another
+model family, has Claude verify every finding against the code, and fills the
+declaration that goes into the pull request. Only you can start a round: the
+skill is marked so that Claude does not load it on its own.
 
-## Install
+## What it needs
 
-In Claude Code, from any session:
+The `disensor` CLI, 0.19.0 or newer, already on your machine: the plugin does
+not put it there. [disensor.dev](https://disensor.dev/tool/reference/) says how
+to get it. If it is missing or older, `/disensor:setup` says so and stops.
 
-```
-claude plugin install disensor --marketplace https://github.com/NicolasRocchia/disensor-claude.git
-```
-
-or, on versions before 2.1.292, in two steps:
-
-```
-/plugin marketplace add https://github.com/NicolasRocchia/disensor-claude.git
-/plugin install disensor@disensor
-```
-
-The HTTPS URL works without a GitHub SSH key. The shorter
-`NicolasRocchia/disensor-claude` form may clone over SSH and fail on a
-machine that has none, unless `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1` is set.
-
-In claude.ai or the Claude desktop app, open **Customize > Plugins > Add >
-Add marketplace** and enter `NicolasRocchia/disensor-claude`. A plugin added
-there also reaches Cowork and Claude Code on the same account.
+A round also needs a reviewer from another model family, reached through its
+own command line, such as `codex` or `gemini`.
 
 ## Examples
 
@@ -44,9 +30,9 @@ In Claude Code, inside a git repository:
    Set up disensor in this repository
    ```
 
-   Claude checks the CLI, asks before installing it, scaffolds the repository
-   and proposes a reviewer. It ends with what is left for you to run: the
-   consent and, for `codex`, the login.
+   Claude checks the version of the CLI, scaffolds the repository and proposes
+   a reviewer. It ends with what is left for you to run: the consent and, for
+   `codex`, the login.
 
 2. Review a branch before its pull request, with your work already committed:
 
@@ -73,20 +59,18 @@ login is yours to give, and Claude asks you for it.
 
 ## What it does on your machine
 
-Everything happens through the `disensor` CLI, a Python package on PyPI. The
-plugin itself bundles no executable, hook or server, and sends nothing
-anywhere.
+Everything happens through the `disensor` CLI. The plugin itself carries only
+text: no program, no server, nothing that runs on its own. It adds no software
+to the machine and sends nothing anywhere.
 
-- `/disensor:setup` checks `disensor --version`. If the CLI is missing it
-  proposes `pipx install disensor==0.18.0`, the exact version this plugin was
-  written for, and runs it only after you approve. Then it runs
-  `disensor init --no-claude` at the repository root, which writes
-  `disensor.config.json`, the CI gate workflow and a `.gitignore` line, and
-  `disensor reviewer suggest`, which reports offline which reviewer CLIs the
-  machine has, with the notes of each recipe it found. The `codex` reviewer
-  runs from an isolated `CODEX_HOME` under `~/.disensor` that you sign in
-  once with `disensor reviewer login codex`; the skills never run that
-  command for you either.
+- `/disensor:setup` checks the version of the CLI and stops if it is missing
+  or older than 0.19.0. Then it runs `disensor init --no-claude` at the
+  repository root, which writes disensor's configuration file, the CI gate
+  workflow and an ignore line, and `disensor reviewer suggest`, which reports
+  offline which reviewer CLIs the machine has, with the notes of each recipe
+  it found. The `codex` reviewer runs from an isolated home of its own that
+  you sign in once with `disensor reviewer login codex`; the skills never run
+  that command for you.
 - `/disensor:round` runs `disensor round`, which packages the diff or the plan
   with the adversarial brief and hands it to the reviewer you registered. A
   diff round also carries the commitments of a plan declared in the same pull
@@ -96,10 +80,9 @@ anywhere.
   owner ran `disensor reviewer consent` for that repository, that recipe and
   that executable; the skills never run that command for you. A reviewer that
   runs the model on your machine sends nothing. Ollama can be one, but it can
-  also serve cloud models (`:cloud`) or talk to a server named by
-  `OLLAMA_HOST`, and the CLI cannot tell them apart, so it asks for the
-  consent for `ollama` too, and the setup skill checks both before
-  registering it.
+  also serve cloud models (`:cloud`) or talk to a server elsewhere, and the
+  CLI cannot tell them apart, so it asks for the consent for `ollama` too, and
+  the setup skill checks both before registering it.
 - The declaration lands in `.residue/` of your repository, in its own commit,
   and the gate validates it on the pull request. Making that check required
   for merging is a branch protection setting on your side; disensor's README
@@ -120,8 +103,8 @@ declaration, but there is no `disensor` to run there.
 ## Privacy
 
 disensor collects nothing. The only data that leaves your machine goes where
-you send it: to the reviewer you registered and consented to, and to PyPI and
-GitHub when you install or scaffold. The full statement is at
+you send it: to the reviewer you registered and consented to, and to GitHub
+when you scaffold. The full statement is at
 [disensor.dev/privacy](https://disensor.dev/privacy/).
 
 ## Support and license
